@@ -4,8 +4,8 @@ Platform for managing custom AI agents ("experts"). See `.docs/` for business, a
 
 ## Layout
 
-- `apps/api` — Nest.js API (`:3000`)
-- `apps/app` — React + Vite client (`:5173`)
+- `apps/api` — Nest.js API (`:3000`), all endpoints under `/api/v1/*`
+- `apps/app` — React + Vite client (`:5173`); proxies `/api` to the API in dev. Client routes: `/auth/*` (public), `/app/*` (private)
 - `packages/ui` — shared UI components (`@repo/ui`)
 - `packages/typescript-config` — shared tsconfig presets
 - `supabase/` — Supabase CLI config and versioned migrations

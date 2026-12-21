@@ -27,6 +27,12 @@ Regras aplicadas em qualquer alteração de código.
 - Isso inclui: rotas (`/auth/*`, `/app/*`, `/api/v1/*`), nomes de endpoints (`sign-up`, `sign-in`, `forgot-password`, ...), labels e mensagens de UI, templates de email e identificadores de código (variáveis, funções, tabelas, colunas).
 - Exceções aceitas: comentários internos de decisão e a documentação de `.docs/`, que podem ficar em português.
 
+## Versionamento da API
+
+- Todo endpoint vive sob `/api/v1/*` (prefixo global em `apps/api/src/app.setup.ts`, usado também nos testes E2E). Rotas sem prefixo respondem 404; não há compatibilidade retroativa.
+- O cliente usa caminhos relativos (`apiFetch`), nunca URL absoluta da API.
+- Erros: `{ "statusCode": number, "code": "SCREAMING_SNAKE_CASE", "message": "English message" }`.
+
 ## Qualidade
 
 - **TDD** `[planejado]` — desenvolver orientado a testes; ao final de cada mudança, ter testes unitários, de integração e E2E cobrindo os comportamentos.
