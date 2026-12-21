@@ -6,9 +6,9 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../src/app.module.js";
 import { API_PREFIX, configureApp } from "../src/app.setup.js";
-import { SessionService } from "../src/modules/auth/application/session.service.js";
-import { TokenService } from "../src/modules/auth/application/token.service.js";
-import { PasswordService } from "../src/modules/auth/domain/password.service.js";
+import { SessionManager } from "../src/modules/auth/shared/domain/session-manager.js";
+import { AuthTokenManager } from "../src/modules/auth/shared/domain/auth-token-manager.js";
+import { PasswordHasher } from "../src/modules/auth/shared/domain/password-hasher.js";
 import { DATABASE_POOL } from "../src/modules/shared/infrastructure/database.module.js";
 import type pg from "pg";
 
@@ -36,9 +36,9 @@ async function messagesTo(email: string): Promise<string[]> {
 describe("POST /api/v1/auth/reset-password", () => {
   let app: INestApplication;
   let pool: pg.Pool;
-  let tokens: TokenService;
-  let sessions: SessionService;
-  let passwords: PasswordService;
+  let tokens: AuthTokenManager;
+  let sessions: SessionManager;
+  let passwords: PasswordHasher;
   const created: string[] = [];
 
   async function insertUser(confirmed = true) {
@@ -75,9 +75,9 @@ describe("POST /api/v1/auth/reset-password", () => {
     configureApp(app);
     await app.init();
     pool = app.get<pg.Pool>(DATABASE_POOL);
-    tokens = app.get(TokenService);
-    sessions = app.get(SessionService);
-    passwords = app.get(PasswordService);
+    tokens = app.get(AuthTokenManager);
+    sessions = app.get(SessionManager);
+    passwords = app.get(PasswordHasher);
   });
 
   afterAll(async () => {
