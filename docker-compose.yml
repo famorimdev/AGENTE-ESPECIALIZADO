@@ -1,0 +1,16 @@
+# Local observability (LGTM: Loki, Grafana, Tempo, Mimir) in a single container.
+# Supabase runs through the Supabase CLI (`npx supabase start`), orchestrated by `npm run infra:up`.
+services:
+  lgtm:
+    image: grafana/otel-lgtm:latest
+    container_name: agenteia-lgtm
+    ports:
+      - "3001:3000" # Grafana UI (3000 is reserved for the API)
+      - "4317:4317" # OTLP gRPC
+      - "4318:4318" # OTLP HTTP
+    volumes:
+      - lgtm-data:/data
+    restart: unless-stopped
+
+volumes:
+  lgtm-data:
