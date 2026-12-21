@@ -1,0 +1,35 @@
+{
+  "name": "api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "types:check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "12.7.3",
+    "@nestjs/core": "12.7.3",
+    "@nestjs/platform-express": "12.7.3",
+    "bcrypt": "6.0.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "12.7.3",
+    "@repo/typescript-config": "*",
+    "@swc/core": "1.16.32",
+    "@types/bcrypt": "6.0.0",
+    "@types/node": "26.4.1",
+    "@types/supertest": "7.2.1",
+    "supertest": "7.3.2",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2",
+    "unplugin-swc": "2.0.0",
+    "vitest": "5.1.2"
+  }
+}
