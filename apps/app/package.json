@@ -18,7 +18,8 @@
     "@tanstack/react-table": "9.3.3",
     "date-fns": "4.4.0",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "react-router": "8.5.5"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
