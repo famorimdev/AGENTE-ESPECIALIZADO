@@ -1,7 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type pg from "pg";
 import { DATABASE_POOL } from "../../shared/infrastructure/database.module.js";
-import { type NewUser, type UserRecord, UserRepository } from "../domain/user.js";
+import {
+  type ConfirmedUser,
+  type NewUser,
+  type UserRecord,
+  UserRepository,
+} from "../domain/user.js";
 
 type UserRow = { id: string; email: string; email_confirmed_at: Date | null };
 
@@ -34,5 +39,24 @@ export class PgUserRepository extends UserRepository {
       [email],
     );
     return rows[0] ? toRecord(rows[0]) : null;
+  }
+
+  async confirmEmail(userId: string, now: Date): Promise<ConfirmedUser | null> {
+    const { rows } = await this.pool.query<{
+      id: string;
+      first_name: string;
+      last_name: string;
+      email: string;
+    }>(
+      `update public.users
+          set email_confirmed_at = coalesce(email_confirmed_at, $2)
+        where id = $1
+        returning id, first_name, last_name, email`,
+      [userId, now],
+    );
+    const row = rows[0];
+    return row
+      ? { id: row.id, firstName: row.first_name, lastName: row.last_name, email: row.email }
+      : null;
   }
 }

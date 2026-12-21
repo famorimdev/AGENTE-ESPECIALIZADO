@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from "react-router";
 import { AuthPlaceholderPage } from "../pages/auth-placeholder-page.tsx";
+import { ConfirmAccountPage } from "../pages/auth/confirm-account/confirm-account-page.tsx";
 import { ForgotPasswordPage } from "../pages/auth/forgot-password/forgot-password-page.tsx";
 import { SignUpPage } from "../pages/auth/sign-up/sign-up-page.tsx";
 import { HomePage } from "../pages/home-page.tsx";
@@ -18,7 +19,7 @@ export const routes: RouteObject[] = [
       { path: "sign-up", element: <SignUpPage /> },
       { path: "forgot-password", element: <ForgotPasswordPage /> },
       { path: "reset-password", element: <AuthPlaceholderPage title="Reset password" /> },
-      { path: "confirm-account", element: <AuthPlaceholderPage title="Confirm account" /> },
+      { path: "confirm-account", element: <ConfirmAccountPage /> },
     ],
   },
   { path: "/app", element: <AppLayout />, children: [{ index: true, element: <HomePage /> }] },
