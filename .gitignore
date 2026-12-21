@@ -36,3 +36,11 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# Playwright
+playwright-report/
+test-results/
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
