@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+/* Pastel palette (see .docs/DESIGN.md). Light theme only. */
+:root {
+  --powder-petal: #eddcd2;
+  --linen: #fff1e6;
+  --soft-blush: #fde2e4;
+  --petal-frost: #fad2e1;
+  --light-cyan: #c5dedd;
+  --mint-cream: #dbe7e4;
+  --parchment: #f0efeb;
+  --alice-blue: #d6e2e9;
+  --pale-sky: #bcd4e6;
+  --powder-blue: #99c1de;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-powder-petal: var(--powder-petal);
+  --color-linen: var(--linen);
+  --color-soft-blush: var(--soft-blush);
+  --color-petal-frost: var(--petal-frost);
+  --color-light-cyan: var(--light-cyan);
+  --color-mint-cream: var(--mint-cream);
+  --color-parchment: var(--parchment);
+  --color-alice-blue: var(--alice-blue);
+  --color-pale-sky: var(--pale-sky);
+  --color-powder-blue: var(--powder-blue);
+}
+
+body {
+  background: var(--linen);
+  color: #2b3a44;
+}
