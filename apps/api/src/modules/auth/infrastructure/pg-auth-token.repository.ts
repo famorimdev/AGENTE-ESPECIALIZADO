@@ -45,4 +45,17 @@ export class PgAuthTokenRepository extends AuthTokenRepository {
     const row = rows[0];
     return row ? { id: row.id, userId: row.user_id, type: row.type } : null;
   }
+
+  async invalidateOutstanding(input: {
+    userId: string;
+    type: AuthTokenType;
+    now: Date;
+  }): Promise<void> {
+    await this.pool.query(
+      `update public.auth_tokens
+          set used_at = $3
+        where user_id = $1 and type = $2 and used_at is null`,
+      [input.userId, input.type, input.now],
+    );
+  }
 }

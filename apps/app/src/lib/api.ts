@@ -4,17 +4,23 @@ export type ApiErrorBody = {
   statusCode: number;
   code: string;
   message: string;
+  /** Present on 400 VALIDATION_ERROR responses. */
+  errors?: FieldError[];
 };
+
+export type FieldError = { field: string; message: string };
 
 export class ApiError extends Error {
   readonly statusCode: number;
   readonly code: string;
+  readonly errors: FieldError[];
 
   constructor(body: ApiErrorBody) {
     super(body.message);
     this.name = "ApiError";
     this.statusCode = body.statusCode;
     this.code = body.code;
+    this.errors = body.errors ?? [];
   }
 }
 
@@ -56,6 +62,7 @@ export async function apiFetch<T = unknown>(path: string, init: RequestInit = {}
       statusCode: body.statusCode ?? response.status,
       code: body.code ?? "UNKNOWN_ERROR",
       message: body.message ?? response.statusText ?? "Unexpected error.",
+      errors: Array.isArray(body.errors) ? body.errors : undefined,
     });
   }
 

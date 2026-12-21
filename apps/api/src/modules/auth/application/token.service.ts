@@ -34,6 +34,11 @@ export class TokenService {
     return token;
   }
 
+  /** Burns every unused token of this user and type (used before re-issuing). */
+  async invalidateOutstanding(userId: string, type: AuthTokenType): Promise<void> {
+    await this.repository.invalidateOutstanding({ userId, type, now: new Date() });
+  }
+
   /** Validates and burns a token. Throws InvalidAuthTokenError when unknown, expired, used or mistyped. */
   async consume(token: string, type: AuthTokenType): Promise<ConsumedAuthToken> {
     const consumed = await this.repository.consume({

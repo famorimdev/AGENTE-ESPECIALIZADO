@@ -35,6 +35,14 @@ class InMemoryRepository extends AuthTokenRepository {
     row.usedAt = input.now;
     return { id: row.id, userId: row.userId, type: row.type } satisfies ConsumedAuthToken;
   }
+
+  async invalidateOutstanding(input: { userId: string; type: AuthTokenType; now: Date }) {
+    for (const row of this.rows) {
+      if (row.userId === input.userId && row.type === input.type && !row.usedAt) {
+        row.usedAt = input.now;
+      }
+    }
+  }
 }
 
 describe("TokenService", () => {
@@ -97,6 +105,16 @@ describe("TokenService", () => {
       InvalidAuthTokenError,
     );
     await expect(service.consume(token, "password_reset")).resolves.toBeDefined();
+  });
+
+  it("invalidateOutstanding burns unused tokens of that user and type only", async () => {
+    const old = await service.issue("user-1", "email_confirmation");
+    const other = await service.issue("user-1", "password_reset");
+    await service.invalidateOutstanding("user-1", "email_confirmation");
+    await expect(service.consume(old, "email_confirmation")).rejects.toBeInstanceOf(
+      InvalidAuthTokenError,
+    );
+    await expect(service.consume(other, "password_reset")).resolves.toBeDefined();
   });
 
   it("rejects expired tokens", async () => {

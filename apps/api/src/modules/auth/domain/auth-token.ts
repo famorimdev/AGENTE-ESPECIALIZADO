@@ -35,4 +35,11 @@ export abstract class AuthTokenRepository {
     type: AuthTokenType;
     now: Date;
   }): Promise<ConsumedAuthToken | null>;
+
+  /** Marks every unused token of the user and type as used, so only the next one issued is valid. */
+  abstract invalidateOutstanding(input: {
+    userId: string;
+    type: AuthTokenType;
+    now: Date;
+  }): Promise<void>;
 }
