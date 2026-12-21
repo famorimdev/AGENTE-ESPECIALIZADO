@@ -5,6 +5,7 @@ import { ConfirmAccountUseCase } from "./application/confirm-account.use-case.js
 import { ForgotPasswordUseCase } from "./application/forgot-password.use-case.js";
 import { ResetPasswordUseCase } from "./application/reset-password.use-case.js";
 import { SessionService } from "./application/session.service.js";
+import { SignInUseCase } from "./application/sign-in.use-case.js";
 import { SignUpUseCase } from "./application/sign-up.use-case.js";
 import { TokenService } from "./application/token.service.js";
 import { AuthTokenRepository } from "./domain/auth-token.js";
@@ -23,6 +24,7 @@ import { ConfirmAccountController } from "./interface/confirm-account.controller
 import { ForgotPasswordController } from "./interface/forgot-password.controller.js";
 import { ResetPasswordController } from "./interface/reset-password.controller.js";
 import { SessionController } from "./interface/session.controller.js";
+import { SignInController } from "./interface/sign-in.controller.js";
 import { SignUpController } from "./interface/sign-up.controller.js";
 
 @Module({
@@ -30,6 +32,7 @@ import { SignUpController } from "./interface/sign-up.controller.js";
   controllers: [
     ConfirmAccountController,
     SessionController,
+    SignInController,
     ForgotPasswordController,
     ResetPasswordController,
     SignUpController,
@@ -37,6 +40,7 @@ import { SignUpController } from "./interface/sign-up.controller.js";
   providers: [
     ForgotPasswordUseCase,
     SignUpUseCase,
+    SignInUseCase,
     ConfirmAccountUseCase,
     ResetPasswordUseCase,
     { provide: UserRepository, useClass: PgUserRepository },

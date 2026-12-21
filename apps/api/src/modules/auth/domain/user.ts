@@ -6,6 +6,11 @@ export type UserRecord = {
 
 export type ConfirmedUser = { id: string; firstName: string; lastName: string; email: string };
 
+export type UserCredentials = ConfirmedUser & {
+  passwordHash: string;
+  emailConfirmedAt: Date | null;
+};
+
 export type NewUser = {
   firstName: string;
   lastName: string;
@@ -20,6 +25,9 @@ export abstract class UserRepository {
   abstract create(user: NewUser): Promise<UserRecord | null>;
 
   abstract findByEmail(email: string): Promise<UserRecord | null>;
+
+  /** Sign-in lookup (case-insensitive). The only read that exposes the password hash. */
+  abstract findCredentialsByEmail(email: string): Promise<UserCredentials | null>;
 
   /**
    * Sets email_confirmed_at when still null (idempotent: an already confirmed account keeps

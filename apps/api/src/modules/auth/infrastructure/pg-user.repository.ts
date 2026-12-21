@@ -4,6 +4,7 @@ import { DATABASE_POOL } from "../../shared/infrastructure/database.module.js";
 import {
   type ConfirmedUser,
   type NewUser,
+  type UserCredentials,
   type UserRecord,
   UserRepository,
 } from "../domain/user.js";
@@ -39,6 +40,32 @@ export class PgUserRepository extends UserRepository {
       [email],
     );
     return rows[0] ? toRecord(rows[0]) : null;
+  }
+
+  async findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
+    const { rows } = await this.pool.query<{
+      id: string;
+      first_name: string;
+      last_name: string;
+      email: string;
+      password_hash: string;
+      email_confirmed_at: Date | null;
+    }>(
+      `select id, first_name, last_name, email, password_hash, email_confirmed_at
+         from public.users where lower(email) = lower($1)`,
+      [email],
+    );
+    const row = rows[0];
+    return row
+      ? {
+          id: row.id,
+          firstName: row.first_name,
+          lastName: row.last_name,
+          email: row.email,
+          passwordHash: row.password_hash,
+          emailConfirmedAt: row.email_confirmed_at,
+        }
+      : null;
   }
 
   async confirmEmail(userId: string, now: Date): Promise<ConfirmedUser | null> {

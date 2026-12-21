@@ -24,6 +24,9 @@ class FakeUsers extends UserRepository {
   async findByEmail(email: string) {
     return this.rows.find((r) => r.email === email) ?? null;
   }
+  async findCredentialsByEmail() {
+    return null;
+  }
   async confirmEmail() {
     return null;
   }

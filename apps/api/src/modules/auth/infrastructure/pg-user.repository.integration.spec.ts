@@ -25,6 +25,16 @@ describe("PgUserRepository (integration)", () => {
     expect(await repository.create(user)).toBeNull();
   });
 
+  it("finds credentials (with the hash) case-insensitively and null when unknown", async () => {
+    expect(await repository.findCredentialsByEmail(email.toUpperCase())).toMatchObject({
+      firstName: "Ada",
+      lastName: "Lovelace",
+      email,
+      passwordHash: "hash",
+    });
+    expect(await repository.findCredentialsByEmail(`${randomUUID()}@example.com`)).toBeNull();
+  });
+
   it("returns null for an unknown email", async () => {
     expect(await repository.findByEmail(`${randomUUID()}@example.com`)).toBeNull();
   });
