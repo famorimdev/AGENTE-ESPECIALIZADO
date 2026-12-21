@@ -6,7 +6,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../src/app.module.js";
 import { API_PREFIX, configureApp } from "../src/app.setup.js";
-import { SessionService } from "../src/modules/auth/application/session.service.js";
+import { SessionManager } from "../src/modules/auth/shared/domain/session-manager.js";
 import { DATABASE_POOL } from "../src/modules/shared/infrastructure/database.module.js";
 import type pg from "pg";
 
@@ -27,7 +27,7 @@ const url = (path: string) => `/${API_PREFIX}${path}`;
 describe("session and route protection (e2e)", () => {
   let app: INestApplication;
   let pool: pg.Pool;
-  let sessions: SessionService;
+  let sessions: SessionManager;
   let userId: string;
 
   const cookie = (token: string) => [`session=${token}`];
@@ -40,7 +40,7 @@ describe("session and route protection (e2e)", () => {
     configureApp(app);
     await app.init();
     pool = app.get(DATABASE_POOL);
-    sessions = app.get(SessionService);
+    sessions = app.get(SessionManager);
     const { rows } = await pool.query<{ id: string }>(
       `insert into public.users (first_name, last_name, email, password_hash)
        values ('Ada', 'Lovelace', $1, 'hash') returning id`,

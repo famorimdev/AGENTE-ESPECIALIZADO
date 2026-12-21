@@ -7,8 +7,8 @@ import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../src/app.module.js";
 import { API_PREFIX, configureApp } from "../src/app.setup.js";
-import { SessionService } from "../src/modules/auth/application/session.service.js";
-import { TokenService } from "../src/modules/auth/application/token.service.js";
+import { SessionManager } from "../src/modules/auth/shared/domain/session-manager.js";
+import { AuthTokenManager } from "../src/modules/auth/shared/domain/auth-token-manager.js";
 import { DATABASE_POOL } from "../src/modules/shared/infrastructure/database.module.js";
 
 const url = `/${API_PREFIX}/auth/confirm-account`;
@@ -21,8 +21,8 @@ const INVALID = {
 describe("POST /auth/confirm-account (e2e)", () => {
   let app: INestApplication;
   let pool: pg.Pool;
-  let tokens: TokenService;
-  let sessions: SessionService;
+  let tokens: AuthTokenManager;
+  let sessions: SessionManager;
   const emails: string[] = [];
 
   async function newUser(confirmed = false) {
@@ -42,8 +42,8 @@ describe("POST /auth/confirm-account (e2e)", () => {
     configureApp(app);
     await app.init();
     pool = app.get(DATABASE_POOL);
-    tokens = app.get(TokenService);
-    sessions = app.get(SessionService);
+    tokens = app.get(AuthTokenManager);
+    sessions = app.get(SessionManager);
   });
 
   afterAll(async () => {

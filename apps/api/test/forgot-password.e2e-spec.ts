@@ -6,9 +6,10 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../src/app.module.js";
 import { API_PREFIX, configureApp } from "../src/app.setup.js";
-import { ForgotPasswordUseCase } from "../src/modules/auth/application/forgot-password.use-case.js";
-import { TokenService, hashToken } from "../src/modules/auth/application/token.service.js";
-import { InvalidAuthTokenError } from "../src/modules/auth/domain/auth-token.js";
+import { BackgroundTasks } from "../src/modules/shared/domain/background-tasks.js";
+import { InvalidAuthTokenError } from "../src/modules/auth/shared/domain/auth-token.js";
+import { AuthTokenManager } from "../src/modules/auth/shared/domain/auth-token-manager.js";
+import { TokenHasher } from "../src/modules/auth/shared/domain/token-hasher.js";
 import { DATABASE_POOL } from "../src/modules/shared/infrastructure/database.module.js";
 import type pg from "pg";
 
@@ -35,8 +36,9 @@ async function messagesTo(email: string): Promise<{ id: string; text: string }[]
 describe("POST /api/v1/auth/forgot-password", () => {
   let app: INestApplication;
   let pool: pg.Pool;
-  let tokens: TokenService;
-  let useCase: ForgotPasswordUseCase;
+  let tokens: AuthTokenManager;
+  let background: BackgroundTasks;
+  let tokenHasher: TokenHasher;
   const created: string[] = [];
 
   const confirmed = `${randomUUID()}@example.com`;
@@ -70,8 +72,9 @@ describe("POST /api/v1/auth/forgot-password", () => {
     configureApp(app);
     await app.init();
     pool = app.get<pg.Pool>(DATABASE_POOL);
-    tokens = app.get(TokenService);
-    useCase = app.get(ForgotPasswordUseCase);
+    tokens = app.get(AuthTokenManager);
+    background = app.get(BackgroundTasks);
+    tokenHasher = app.get(TokenHasher);
     confirmedId = await insertUser(confirmed, new Date());
     await insertUser(unconfirmed, null);
   });
@@ -87,12 +90,12 @@ describe("POST /api/v1/auth/forgot-password", () => {
       expect(response.body).toEqual(NEUTRAL);
       expect(response.headers["set-cookie"]).toBeUndefined();
     }
-    await useCase.whenIdle();
+    await background.whenIdle();
   });
 
   it("emails a working reset link only to the confirmed account, stored hashed", async () => {
     await post(confirmed.toUpperCase()).expect(200);
-    await useCase.whenIdle();
+    await background.whenIdle();
 
     const [mail] = await messagesTo(confirmed);
     expect(mail).toBeDefined();
@@ -102,7 +105,7 @@ describe("POST /api/v1/auth/forgot-password", () => {
 
     const token = tokenFrom(mail!.text);
     const { rows } = await pool.query("select * from public.auth_tokens where token_hash = $1", [
-      hashToken(token),
+      tokenHasher.hash(token),
     ]);
     expect(rows).toHaveLength(1);
     expect(JSON.stringify(rows)).not.toContain(token);
@@ -115,9 +118,9 @@ describe("POST /api/v1/auth/forgot-password", () => {
     const email = `${randomUUID()}@example.com`;
     await insertUser(email, new Date());
     await post(email).expect(200);
-    await useCase.whenIdle();
+    await background.whenIdle();
     await post(email).expect(200);
-    await useCase.whenIdle();
+    await background.whenIdle();
 
     const messages = await messagesTo(email);
     expect(messages).toHaveLength(2);

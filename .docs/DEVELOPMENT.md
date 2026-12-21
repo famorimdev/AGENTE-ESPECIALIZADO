@@ -13,13 +13,13 @@ Regras aplicadas em qualquer alteração de código.
 
 ## Arquitetura
 
-- **Arquitetura em camadas** `[planejado]` (aplicada ao back-end):
+- **Arquitetura em camadas** `[implementado]` (aplicada ao back-end):
   - `interface` — endpoints, handlers e HTTP.
   - `application` — casos de uso.
   - `domain` — entidades e serviços de domínio.
   - `infrastructure` — implementações concretas: repositórios, eventos/mensageria, filas.
-- **Vertical slices** `[planejado]` — fatiar a aplicação por domínio (`products`, `checkout`, `payments`, `inventory`, `accounts`, ...).
-- **Shared** `[planejado]` — lógica compartilhada vive em `src/modules/shared`.
+- **Vertical slices** `[implementado]` — fatiar a aplicação por domínio (`products`, `checkout`, `payments`, `inventory`, `accounts`, ...).
+- **Shared** `[implementado]` — lógica compartilhada vive em `src/modules/shared`.
 
 ## Idioma
 

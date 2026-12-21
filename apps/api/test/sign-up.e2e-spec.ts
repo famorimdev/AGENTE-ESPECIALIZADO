@@ -7,7 +7,7 @@ import type pg from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { AppModule } from "../src/app.module.js";
 import { API_PREFIX, configureApp } from "../src/app.setup.js";
-import { TokenService } from "../src/modules/auth/application/token.service.js";
+import { AuthTokenManager } from "../src/modules/auth/shared/domain/auth-token-manager.js";
 import {
   MailDeliveryError,
   MailSender,
@@ -39,7 +39,7 @@ const tokenFrom = (message: MailMessage) => {
 describe("POST /auth/sign-up (e2e)", () => {
   let app: INestApplication;
   let pool: pg.Pool;
-  let tokens: TokenService;
+  let tokens: AuthTokenManager;
   const sender = new CapturingSender();
   const emails: string[] = [];
   const newEmail = () => {
@@ -64,7 +64,7 @@ describe("POST /auth/sign-up (e2e)", () => {
     configureApp(app);
     await app.init();
     pool = app.get(DATABASE_POOL);
-    tokens = app.get(TokenService);
+    tokens = app.get(AuthTokenManager);
   });
 
   afterEach(() => {
